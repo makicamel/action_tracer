@@ -9,7 +9,7 @@ gemspec
 
 rails_version = ENV['RAILS_VERSION']
 if rails_version
-  version = "~> #{rails_version}"
+  version = "~> #{rails_version}.0"
   %w[actionpack activesupport railties].each do |gem_name|
     gem gem_name, version
   end
