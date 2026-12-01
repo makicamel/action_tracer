@@ -13,6 +13,9 @@ if rails_version
   %w[actionpack activesupport railties].each do |gem_name|
     gem gem_name, version
   end
+  # Rails 7.2.4 requires minitest < 6. Without this, Bundler keeps the newest
+  # minitest and falls back to Rails 7.2.3.
+  gem "minitest", "< 6" if rails_version == "7.2"
 else
   %w[actionpack activesupport railties].each do |gem_name|
     gem gem_name
