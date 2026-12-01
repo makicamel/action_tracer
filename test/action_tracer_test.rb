@@ -55,10 +55,10 @@ class ActionTracerTest < ActionDispatch::IntegrationTest
     ]
   end
 
-  test 'proc filter status is NOT_TRACED' do
+  test 'proc filter status is APPLIED' do
     get '/procs'
     assert_equal filters, [
-      :Proc, ActionTracer::APPLIED[:not_traced],
+      :Proc, ActionTracer::APPLIED[true],
       :index, ActionTracer::APPLIED[:action],
     ]
   end
@@ -76,5 +76,26 @@ class ActionTracerTest < ActionDispatch::IntegrationTest
     source_locations.each do |method_name, path|
       assert_match 'test/fake_app.rb', path
     end
+  end
+
+  test 'filter methods keep their signature and visibility' do
+    get '/keywords'
+    method = KeywordsController.instance_method(:keyword_filter)
+    assert_equal [[:key, :value]], method.parameters
+    assert KeywordsController.private_method_defined?(:keyword_filter)
+    assert_equal filters, [
+      :keyword_filter, ActionTracer::APPLIED[true],
+      :index, ActionTracer::APPLIED[:action],
+    ]
+  end
+
+  test 'calling a filter method directly passes keywords and is not counted as applied' do
+    get '/keywords/direct'
+    assert_response :success
+    assert_equal 'direct', response.parsed_body['received']
+    assert_equal filters, [
+      :keyword_filter, ActionTracer::APPLIED[false],
+      :direct, ActionTracer::APPLIED[:action],
+    ]
   end
 end

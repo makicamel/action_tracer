@@ -84,7 +84,7 @@ Normally log is put in this format:
 1. State. One of `APPLIED`, `NO_APPLIED`, `NOT_TRACED` and `ACTION`.
 `APPLIED`: Filter is executed.  
 `NO_APPLIED`: Filter is registered but not executed.  
-`NOT_TRACED`: Filter is a Proc. Execution status is not traced.  
+`NOT_TRACED`: Execution status is not traced. No filter is in this state at the moment.  
 `ACTION`: Called action.
 2. Method name. When filter is a Proc, just put `:Proc`.
 3. File path. In your application directory, it's omitted path. See Configuration section for details.

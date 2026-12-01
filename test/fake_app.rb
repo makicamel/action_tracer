@@ -90,3 +90,23 @@ class ExceptionsController < ActionController::Base
 
   def before; end
 end
+
+class KeywordsController < ActionController::Base
+  before_action :keyword_filter, only: :index
+
+  def index
+    render json: { received: @received }, status: 200
+  end
+
+  # Calls the filter method directly, outside the callback chain.
+  def direct
+    keyword_filter(value: 'direct')
+    render json: { received: @received }, status: 200
+  end
+
+  private
+
+  def keyword_filter(value: 'default')
+    @received = value
+  end
+end
