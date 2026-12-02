@@ -5,39 +5,23 @@ module ActionTracer
 
   class << self
     def log(controller)
+      Thread.current[:action_tracer_controller] = controller
       yield
     ensure
+      Thread.current[:action_tracer_controller] = nil
       Filters.build(controller).print
       applied_filters.clear
       ActionTracer.logger.info ""
     end
 
+    # Filters applied during the current request. Fiber-local, so concurrent
+    # requests do not mix their filters.
     def applied_filters
-      @applied_filters ||= []
+      Thread.current[:action_tracer_applied_filters] ||= []
     end
 
-    def wrap_callbacks(controller)
-      klass = controller.class
-      @wrapped_classes ||= []
-      return if @wrapped_classes.include?(klass)
-
-      filter_method = Rails::VERSION::MAJOR > 6 ? :filter : :raw_filter
-      raw_filters = controller.__callbacks[:process_action].__send__(:chain)
-      klass.prepend(
-        Module.new do
-          raw_filters.each do |raw_filter|
-            filter = raw_filter.__send__(filter_method)
-            next unless filter.is_a?(Symbol)
-
-            define_method(filter) do |*args, &block|
-              ActionTracer.applied_filters << filter
-              super(*args, &block)
-            end
-          end
-        end
-      )
-
-      @wrapped_classes << klass
+    def record(target, filter)
+      applied_filters << filter if Thread.current[:action_tracer_controller].equal?(target)
     end
   end
 end
