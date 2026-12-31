@@ -8,4 +8,6 @@ Rails.application.routes.draw do
   get :redirects, to: 'redirects#index'
   get :procs, to: 'procs#index'
   get :exceptions, to: 'exceptions#index'
+  get :keywords, to: 'keywords#index'
+  get 'keywords/direct', to: 'keywords#direct'
 end
