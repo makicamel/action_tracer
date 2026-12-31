@@ -1,3 +1,9 @@
+## 0.2.8
+
+* Fix a bug where filter methods were redefined, which broke keyword arguments, `Method#parameters` and private visibility. ([#8](https://github.com/makicamel/action_tracer/pull/8) by [@zzak](https://github.com/zzak))
+* Fix a bug where calling a filter method directly was logged as "APPLIED". ([#8](https://github.com/makicamel/action_tracer/pull/8) by [@zzak](https://github.com/zzak))
+* Trace Proc filters again. They are logged as "APPLIED" or "NO_APPLIED" instead of "NOT_TRACED". ([#8](https://github.com/makicamel/action_tracer/pull/8) by [@zzak](https://github.com/zzak))
+
 ## 0.2.7
 
 * Fix a bug where the execution result was always "NOT_APPLIED".
